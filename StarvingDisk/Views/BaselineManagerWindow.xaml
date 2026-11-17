@@ -1,0 +1,43 @@
+<Window x:Class="StarvingDisk.Views.BaselineManagerWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Referencias guardadas — StarvingDisk" Width="1000" Height="680" MinWidth="800" MinHeight="520"
+    Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" UseLayoutRounding="True">
+    <Grid Margin="20">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <StackPanel Margin="0,0,0,16">
+            <DockPanel><Button DockPanel.Dock="Right" Content="Actualizar" Command="{Binding RefreshCommand}" Style="{StaticResource ActionButton}"/><TextBlock Text="Referencias guardadas" FontSize="25" FontWeight="SemiBold"/></DockPanel>
+            <TextBlock Text="Carpetas y alcances que utilizas para descubrir cambios entre análisis. Solo se guardan metadatos locales." Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+            <TextBlock Text="{Binding Status}" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+            <TextBlock Text="Consultando metadatos…" Style="{StaticResource HintText}" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"/>
+        </StackPanel>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <ListBox x:Name="ReferenceList" ItemsSource="{Binding References}" SelectedItem="{Binding Selected}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" AutomationProperties.Name="Referencias de carpetas guardadas localmente">
+                <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="8">
+                    <TextBlock Text="{Binding FolderText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding ScopeText}" Foreground="{DynamicResource AccentBrush}" Margin="0,6,0,0"/>
+                    <TextBlock Text="{Binding DateText}" Style="{StaticResource HintText}"/>
+                    <TextBlock Text="{Binding SizeText}" Style="{StaticResource HintText}"/>
+                </StackPanel></DataTemplate></ListBox.ItemTemplate>
+            </ListBox>
+            <Border Grid.Column="2" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="12" Padding="16">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><Grid><StackPanel Visibility="{Binding HasSelected, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="Referencia seleccionada" FontSize="18" FontWeight="SemiBold"/>
+                    <ContentControl Content="{Binding Selected}"><ContentControl.ContentTemplate><DataTemplate><StackPanel Margin="0,12,0,0">
+                        <TextBlock Text="{Binding FolderText}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding ScopeText}" Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
+                        <TextBlock Text="{Binding DateText}" Style="{StaticResource HintText}"/>
+                        <TextBlock Text="{Binding FilesText}" Style="{StaticResource HintText}" Margin="0,8,0,0"/>
+                        <TextBlock Text="{Binding SizeText}" Style="{StaticResource HintText}"/>
+                        <TextBlock Text="{Binding Status}" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                    </StackPanel></DataTemplate></ContentControl.ContentTemplate></ContentControl>
+                    <Button x:Name="ChooseReferenceFolder" Content="Elegir esta carpeta y alcance" Command="{Binding ChooseFolderCommand}" Style="{StaticResource AccentAction}" Margin="0,16,0,8" AutomationProperties.Name="Elegir la carpeta de esta referencia con su alcance, sin iniciar un análisis"/>
+                    <TextBlock Text="Vuelve a Resumen con esta carpeta y el alcance guardado. El análisis se inicia únicamente al pulsar Analizar." Style="{StaticResource HintText}" TextWrapping="Wrap"/>
+                    <TextBlock Text="Al olvidar esta referencia perderás la comparación anterior de esta carpeta y alcance. El próximo análisis comparable guardará otra." Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,16,0,12"/>
+                    <Button x:Name="ForgetReference" Content="Olvidar seleccionada" Command="{Binding ForgetSelectedCommand}" Style="{StaticResource ActionButton}" AutomationProperties.Name="Olvidar solo la referencia seleccionada y su respaldo"/>
+                </StackPanel><TextBlock Text="Selecciona una referencia para volver a su carpeta, revisar sus datos u olvidarla." Style="{StaticResource HintText}" TextWrapping="Wrap" Visibility="{Binding HasSelected, Converter={StaticResource InverseBoolToVisibility}}"/></Grid></ScrollViewer>
+            </Border>
+        </Grid>
+        <DockPanel Grid.Row="2" Margin="0,16,0,0"><Button DockPanel.Dock="Right" Content="Cerrar" IsCancel="True" Style="{StaticResource ActionButton}" MinWidth="100"/><TextBlock Text="Elegir una carpeta no analiza ni modifica sus archivos. Olvidar solo retira metadatos de referencia." Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,0,16,0" VerticalAlignment="Center"/></DockPanel>
+    </Grid>
+</Window>

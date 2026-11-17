@@ -1,0 +1,68 @@
+<UserControl x:Class="StarvingDisk.Views.ApplicationsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{DynamicResource TextBrush}">
+    <UserControl.Resources>
+        <Style x:Key="OptionalObservationText" TargetType="TextBlock" BasedOn="{StaticResource HintText}">
+            <Style.Triggers>
+                <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <StackPanel Margin="0,0,0,12">
+            <TextBlock Text="Aplicaciones instaladas" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Comprueba el nombre, editor y versión antes de desinstalar desde Windows. «Uso sin verificar» indica que falta evidencia."
+                       Style="{StaticResource HintText}" Margin="0,0,0,12" TextWrapping="Wrap"/>
+            <DockPanel>
+                <Button Content="Actualizar" Command="{Binding RefreshCommand}" DockPanel.Dock="Right" Style="{StaticResource ActionButton}" Margin="8,0,0,0"
+                        AutomationProperties.Name="Actualizar aplicaciones instaladas"/>
+                <TextBlock x:Name="SearchLabel" Text="Buscar" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.LabeledBy="{Binding ElementName=SearchLabel}"/>
+            </DockPanel>
+            <WrapPanel Margin="0,10,0,0">
+                <CheckBox Content="Observar actividad en esta sesión" IsChecked="{Binding ObserveActivity}" Margin="0,0,18,6"/>
+                <CheckBox Content="Detecciones más antiguas primero" IsChecked="{Binding ShowOldestDetectionsFirst}" Margin="0,0,0,6"/>
+            </WrapPanel>
+            <TextBlock Text="Al activar la observación, StarvingDisk comprueba procesos cada minuto mientras esté abierto. Guarda fechas por hasta 180 días y puede omitir usos breves." Style="{StaticResource HintText}"/>
+            <TextBlock Text="{Binding ObservationStatus}" Style="{StaticResource OptionalObservationText}" AutomationProperties.LiveSetting="Polite"/>
+            <TextBlock Text="{Binding InventoryStatus}" Style="{StaticResource HintText}" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"/>
+        </StackPanel>
+        <ListBox Grid.Row="1" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" AutomationProperties.Name="Aplicaciones instaladas"
+                 Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}" Foreground="{DynamicResource TextBrush}"
+                 VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="12,8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="185"/></Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,14,0">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding Publisher}" Style="{StaticResource HintText}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding Version}" Style="{StaticResource HintText}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="{Binding Kind}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding Observation}" Style="{StaticResource HintText}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding ObservationTime}" Style="{StaticResource OptionalObservationText}"/>
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Grid.Row="2" Margin="0,12,0,0">
+            <WrapPanel>
+                <Button Content="Revisar en Windows" Command="{Binding ReviewInWindowsCommand}" Style="{StaticResource AccentAction}" Margin="0,0,8,6"/>
+                <Button Content="Copiar nombre" Command="{Binding CopyNameCommand}" Style="{StaticResource ActionButton}" Margin="0,0,8,6"/>
+                <Button Content="Detalles del paquete" Command="{Binding OpenPackageDetailsCommand}" Style="{StaticResource ActionButton}" Margin="0,0,0,6"
+                        Visibility="{Binding ShowPackageDetails, Converter={StaticResource BoolToVisibility}}"/>
+                <Button Content="Borrar historial de actividad" Command="{Binding ClearObservationHistoryCommand}" Style="{StaticResource ActionButton}" Margin="8,0,0,6"/>
+            </WrapPanel>
+            <TextBlock Text="{Binding ActionStatus}" Style="{StaticResource OptionalObservationText}" AutomationProperties.LiveSetting="Polite"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

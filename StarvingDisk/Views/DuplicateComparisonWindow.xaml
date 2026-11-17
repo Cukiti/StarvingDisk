@@ -1,0 +1,82 @@
+<Window x:Class="StarvingDisk.Views.DuplicateComparisonWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:StarvingDisk.Views"
+        xmlns:services="clr-namespace:StarvingDisk.Services"
+        Title="Comparar duplicados — StarvingDisk" Width="1000" Height="740" MinWidth="760" MinHeight="520"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" UseLayoutRounding="True">
+    <Window.Resources>
+        <DataTemplate x:Key="CopyChoice">
+            <StackPanel MaxWidth="420">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding FolderName}" FontSize="11" TextTrimming="CharacterEllipsis" ToolTip="{Binding FullPath}"/>
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="CopyDetails">
+            <StackPanel>
+                <TextBlock Text="{Binding ComparisonLocationText}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                <TextBox Text="{Binding FullPath, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0" Background="Transparent" Padding="0" FontSize="12" AutomationProperties.Name="Ubicación completa de la copia, solo lectura"/>
+                <TextBlock Text="{Binding SizeText}" FontSize="24" Margin="0,12,0,4"/>
+                <TextBlock Text="{Binding ModifiedText, StringFormat=Modificado: {0}}" Style="{StaticResource HintText}"/>
+                <TextBlock Text="{Binding ProjectText}" Style="{StaticResource HintText}" Margin="0,4,0,0"/>
+                <TextBlock Text="{Binding DecisionText}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" Margin="0,4,0,12"/>
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+    <Grid Margin="20">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <StackPanel Margin="0,0,0,16">
+            <TextBlock Text="Comparar duplicados" FontSize="26" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource AccentBrush}" Margin="0,6,0,6"/>
+            <TextBlock Text="{Binding EvidenceText}" Style="{StaticResource HintText}" TextWrapping="Wrap"/>
+            <WrapPanel Margin="0,10,0,0">
+                <Button x:Name="VerifyPair" Content="Verificar de nuevo" Command="{Binding VerifyPairCommand}" Style="{StaticResource ActionButton}" Margin="0,0,8,0" ToolTip="Lee ambas copias completas. Máximo 2 GiB entre ambas; presupuesto de lectura de 30 segundos y cancelación disponible." AutomationProperties.Name="Volver a verificar el contenido de las dos copias elegidas sin modificar archivos"/>
+                <Button x:Name="CancelPairVerification" Content="Cancelar verificación" Command="{Binding CancelPairVerificationCommand}" Style="{StaticResource ActionButton}" Visibility="{Binding IsVerifying, Converter={StaticResource BoolToVisibility}}"/>
+            </WrapPanel>
+            <StackPanel Visibility="{Binding IsVerifying, Converter={StaticResource BoolToVisibility}}" Margin="0,10,0,0">
+                <ProgressBar x:Name="PairReadProgress" Minimum="0" Maximum="100" Value="{Binding VerificationProgressPercent, Mode=OneWay}" IsIndeterminate="{Binding VerificationProgressIndeterminate}" Height="6" AutomationProperties.Name="Progreso de lectura de las dos copias, pendiente de validación final"/>
+                <TextBlock Text="{Binding VerificationProgressText}" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+            </StackPanel>
+            <TextBlock Text="{Binding VerificationStatus}" TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite">
+                <TextBlock.Style><Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding VerificationResult.Outcome}" Value="{x:Static services:DuplicatePairOutcome.Equal}"><Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/></DataTrigger>
+                        <DataTrigger Binding="{Binding VerificationResult.Outcome}" Value="{x:Static services:DuplicatePairOutcome.Different}"><Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/></DataTrigger>
+                        <DataTrigger Binding="{Binding VerificationResult.Outcome}" Value="{x:Static services:DuplicatePairOutcome.Unavailable}"><Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/></DataTrigger>
+                        <DataTrigger Binding="{Binding VerificationResult.Outcome}" Value="{x:Static services:DuplicatePairOutcome.Limited}"><Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/></DataTrigger>
+                    </Style.Triggers>
+                </Style></TextBlock.Style>
+            </TextBlock>
+        </StackPanel>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="12" Padding="14">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <TextBlock Text="Copia de referencia" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        <ComboBox x:Name="LeftCopy" ItemsSource="{Binding Files}" SelectedItem="{Binding LeftFile}" IsEnabled="{Binding IsVerifying, Converter={StaticResource InverseBool}}" ItemTemplate="{StaticResource CopyChoice}" HorizontalContentAlignment="Stretch" Margin="0,0,0,14" AutomationProperties.Name="Elegir copia de referencia"/>
+                        <ContentControl Content="{Binding LeftFile}" ContentTemplate="{StaticResource CopyDetails}"/>
+                        <views:FilePreviewView DataContext="{Binding LeftPreview}"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+            <Border Grid.Column="2" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="12" Padding="14">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <TextBlock Text="Comparar con" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        <ComboBox x:Name="RightCopy" ItemsSource="{Binding RightChoices}" SelectedItem="{Binding RightFile}" IsEnabled="{Binding IsVerifying, Converter={StaticResource InverseBool}}" ItemTemplate="{StaticResource CopyChoice}" HorizontalContentAlignment="Stretch" Margin="0,0,0,14" AutomationProperties.Name="Elegir otra copia para comparar"/>
+                        <ContentControl Content="{Binding RightFile}" ContentTemplate="{StaticResource CopyDetails}"/>
+                        <views:FilePreviewView DataContext="{Binding RightPreview}"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+        <DockPanel Grid.Row="2" Margin="0,16,0,0">
+            <Button DockPanel.Dock="Right" Content="Cerrar" IsCancel="True" Style="{StaticResource ActionButton}" MinWidth="100"/>
+            <TextBlock Text="Para preparar cambios, vuelve a Revisar limpieza. La comparación no modifica archivos ni selecciones." Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,0,16,0" VerticalAlignment="Center"/>
+        </DockPanel>
+    </Grid>
+</Window>

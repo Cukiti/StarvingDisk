@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="StarvingDisk/StarvingDisk.csproj" />
+  <Project Path="StarvingDisk.Tests/StarvingDisk.Tests.csproj" />
+</Solution>

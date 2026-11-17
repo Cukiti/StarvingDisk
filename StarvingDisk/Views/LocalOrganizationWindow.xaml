@@ -1,0 +1,63 @@
+<Window x:Class="StarvingDisk.Views.LocalOrganizationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Organizar con IA local — StarvingDisk" Width="780" Height="620" MinWidth="580" MinHeight="470"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}" WindowStartupLocation="CenterOwner">
+    <DockPanel Margin="20">
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock Text="Organizar con IA local" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="La consulta comparte los nombres y categorías de esta lista con llama-server en este equipo. Marca las propuestas que quieras llevar a la vista previa de movimientos."
+                       TextWrapping="Wrap" Margin="0,6,0,10"/>
+            <TextBlock x:Name="Scope" TextWrapping="Wrap"/>
+            <DockPanel Margin="0,10,0,10">
+                <Button x:Name="Generate" Content="Generar propuesta" Click="Generate_Click" DockPanel.Dock="Right"
+                        Style="{StaticResource AccentAction}"/>
+                <TextBox x:Name="Port" Text="9931" Width="78" MaxLength="5" DockPanel.Dock="Left"
+                         AutomationProperties.Name="Puerto del servidor local"/>
+                <TextBlock Text="Puerto de llama-server (127.0.0.1)" VerticalAlignment="Center" Margin="10,0,12,0" TextWrapping="Wrap"/>
+            </DockPanel>
+            <Expander Header="Iniciar llama-server desde StarvingDisk" Margin="0,0,0,8">
+                <StackPanel Margin="4,6,4,0">
+                    <TextBlock Text="Elige un ejecutable de confianza y un modelo GGUF local. El servidor que abras aquí se cierra al salir de esta ventana."
+                               Style="{StaticResource HintText}"/>
+                    <Button x:Name="Configure" Content="Elegir motor y modelo…" Click="Configure_Click" Style="{StaticResource ActionButton}"
+                            HorizontalAlignment="Left" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <Button Content="Cerrar" IsCancel="True" Style="{StaticResource ActionButton}" DockPanel.Dock="Right" Margin="12,0,0,0"/>
+            <Button x:Name="Review" Content="Revisar movimientos" Click="Review_Click" IsEnabled="False" Style="{StaticResource AccentAction}"
+                    DockPanel.Dock="Right" Margin="12,0,0,0"/>
+            <TextBlock x:Name="Status" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+        </DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Expander x:Name="Inventory" Header="Archivos autorizados" IsExpanded="True">
+                    <ItemsControl x:Name="Files">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate><TextBlock Text="{Binding SourcePath}" TextWrapping="Wrap" Margin="8,4"/></DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Expander>
+                <ListBox x:Name="Proposals" SelectionMode="Multiple" SelectionChanged="Proposals_SelectionChanged"
+                         AutomationProperties.Name="Movimientos propuestos" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="6" Padding="10" Margin="0,8,0,0">
+                                <StackPanel>
+                                    <CheckBox Content="Incluir en la vista previa" AutomationProperties.Name="{Binding SourcePath}"
+                                              IsChecked="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Mode=TwoWay}" Margin="0,0,0,6"/>
+                                    <TextBlock Text="{Binding SourcePath, StringFormat=Origen: {0}}" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding DestinationPath, StringFormat=Destino propuesto: {0}}" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource AccentBrush}" Margin="0,4"/>
+                                    <TextBlock Text="{Binding Reason}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

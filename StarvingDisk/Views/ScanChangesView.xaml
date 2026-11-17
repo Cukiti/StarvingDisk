@@ -1,0 +1,41 @@
+<UserControl x:Class="StarvingDisk.Views.ScanChangesView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Foreground="{DynamicResource TextBrush}">
+    <Border Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16">
+        <StackPanel>
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Olvidar referencia" Command="{Binding ForgetCommand}" Style="{StaticResource ActionButton}" Margin="12,0,0,0" ToolTip="Borra solo los metadatos de referencia de esta carpeta y alcance, incluidos sus datos de respaldo" AutomationProperties.Name="Olvidar referencia local sin modificar archivos"/>
+                <TextBlock Text="Qué cambió desde la última vez" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"/>
+            </DockPanel>
+            <TextBlock Text="{Binding Scope}" Style="{StaticResource HintText}" FontSize="11" Margin="0,8,0,4" TextWrapping="Wrap"/>
+            <Button Content="Gestionar referencias guardadas" Command="{Binding ManageReferencesCommand}" Style="{StaticResource ActionButton}" HorizontalAlignment="Left" Margin="0,4,0,8" AutomationProperties.Name="Consultar y olvidar referencias guardadas de otras carpetas"/>
+            <TextBlock Text="Comparando metadatos locales…" Style="{StaticResource HintText}" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"/>
+            <TextBlock Text="{Binding Counts}" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,5"/>
+            <TextBlock Text="{Binding Report.Status}" Style="{StaticResource HintText}" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding Reference}" Style="{StaticResource HintText}" Margin="0,4,0,0"/>
+            <TextBlock Text="{Binding Delta}" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+            <Button x:Name="ReviewCurrentChanges" Content="Ver novedades en Archivos" Command="{Binding ReviewChangesCommand}" Style="{StaticResource ActionButton}" HorizontalAlignment="Left" Margin="0,10,0,0" AutomationProperties.Name="Filtrar archivos nuevos o modificados sin cambiar la selección de limpieza"/>
+            <TextBlock Text="Sin cambios de metadatos observados en este alcance. No se ha comparado el contenido de los archivos." Style="{StaticResource HintText}" Margin="0,8,0,0" Visibility="{Binding ShowNoChanges, Converter={StaticResource BoolToVisibility}}"/>
+            <Expander x:Name="GrowthDetails" Header="Dónde creció el tamaño analizado" Visibility="{Binding HasGrowth, Converter={StaticResource BoolToVisibility}}" Margin="0,10,0,0">
+                <ItemsControl ItemsSource="{Binding Report.Growth}"><ItemsControl.ItemTemplate><DataTemplate>
+                    <DockPanel Margin="0,8,0,0">
+                        <Button DockPanel.Dock="Right" Content="Explorar" Command="{Binding DataContext.ExploreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Style="{StaticResource ActionButton}" Margin="12,0,0,0" AutomationProperties.Name="Explorar carpeta con crecimiento dentro de StarvingDisk"/>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" Foreground="{DynamicResource AccentBrush}" Margin="10,0,0,0" VerticalAlignment="Center"/><TextBlock Text="{Binding RelativePath}" TextTrimming="CharacterEllipsis" ToolTip="{Binding RelativePath}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+            </Expander>
+            <Expander x:Name="ChangeDetails" Header="Revisar cambios observados" Visibility="{Binding HasChanges, Converter={StaticResource BoolToVisibility}}" Margin="0,10,0,0">
+                <StackPanel>
+                    <TextBlock Text="{Binding Samples}" Style="{StaticResource HintText}" Margin="0,6"/>
+                    <ListBox x:Name="ChangesList" ItemsSource="{Binding Report.Changes}" Foreground="{DynamicResource TextBrush}" MaxHeight="240" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Archivos nuevos, con metadatos cambiados o no observados">
+                        <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="6">
+                            <DockPanel><TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" FontSize="11" Margin="10,0,0,0"/><TextBlock Text="{Binding KindText}" Foreground="{DynamicResource AccentBrush}"/></DockPanel>
+                            <TextBlock Text="{Binding RelativePath}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            <Button Content="Inspeccionar" Command="{Binding DataContext.InspectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Visibility="{Binding HasCurrentFile, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource ActionButton}" HorizontalAlignment="Left" Margin="0,8,0,0" ToolTip="Ver este archivo en el inspector de StarvingDisk, sin abrir otra aplicación" AutomationProperties.Name="Inspeccionar archivo de las novedades dentro de StarvingDisk"/>
+                        </StackPanel></DataTemplate></ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </Expander>
+            <TextBlock Text="«Ya no aparece» también puede ser un traslado o cambio de nombre. El listado compara metadatos; Inspeccionar carga la vista previa compatible de solo lectura, sin modificar archivos." Style="{StaticResource HintText}" FontSize="11" TextWrapping="Wrap" Margin="0,12,0,0"/>
+        </StackPanel>
+    </Border>
+</UserControl>

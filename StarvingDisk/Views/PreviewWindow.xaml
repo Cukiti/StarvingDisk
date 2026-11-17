@@ -1,0 +1,175 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="StarvingDisk.Views.PreviewWindow" Title="{Binding WindowTitle}" Height="680" Width="800" MinHeight="560" MinWidth="720" WindowStartupLocation="CenterOwner" Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}" ResizeMode="CanResizeWithGrip" ShowInTaskbar="False" UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" Margin="0,0,0,14">
+            <DockPanel Margin="0,0,0,8">
+                <Border DockPanel.Dock="Left" CornerRadius="6" Padding="8,3">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="{DynamicResource HoverBrush}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsDryRun}" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource HoverBrush}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBlock Text="{Binding BadgeText}" FontSize="10" FontWeight="SemiBold">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsDryRun}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Border>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding TotalActionsText}" Foreground="{DynamicResource MutedBrush}" FontSize="11" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <Border Background="{DynamicResource HoverBrush}" CornerRadius="4" Padding="6,2" ToolTip="Todo ocurre en tu PC · sin cuenta">
+                        <TextBlock Text="LOCAL" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}"/>
+                    </Border>
+                </StackPanel>
+            </DockPanel>
+            <TextBlock Text="{Binding Title}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+            <UniformGrid Columns="3">
+                <!-- Métrica principal: organizar primero (o papelera si solo basura) -->
+                <StackPanel Margin="4">
+                    <TextBlock Text="{Binding PrimaryMetricLabel}" Foreground="{DynamicResource MutedBrush}" FontSize="12"/>
+                    <TextBlock FontSize="22" FontWeight="Bold" Text="{Binding PrimaryMetricValue}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding PrimaryMetricBrushKey}" Value="Danger">
+                                        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding PrimaryMetricBrushKey}" Value="Success">
+                                        <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Foreground="{DynamicResource MutedBrush}" Text="{Binding PrimaryMetricSub}"/>
+                </StackPanel>
+                <StackPanel Margin="4">
+                    <TextBlock Text="{Binding SecondaryMetricLabel}" Foreground="{DynamicResource MutedBrush}" FontSize="12"/>
+                    <TextBlock FontSize="22" FontWeight="Bold" Text="{Binding SecondaryMetricValue}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SecondaryMetricBrushKey}" Value="Accent">
+                                        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding SecondaryMetricBrushKey}" Value="Success">
+                                        <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Foreground="{DynamicResource MutedBrush}" Text="{Binding SecondaryMetricSub}"/>
+                </StackPanel>
+                <StackPanel Margin="4">
+                    <TextBlock Text="{Binding LiberableMetricLabel}" Foreground="{DynamicResource MutedBrush}" FontSize="12"/>
+                    <TextBlock FontSize="22" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" Text="{Binding LiberableText}"/>
+                    <TextBlock Foreground="{DynamicResource MutedBrush}" Text="{Binding ProtectedText}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </UniformGrid>
+        </Border>
+        <TabControl Grid.Row="2" Background="{DynamicResource SurfaceBrush}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrush}">
+            <TabItem Header="Archivos" Foreground="{DynamicResource TextBrush}" Background="{DynamicResource SurfaceAltBrush}">
+                <ListBox ItemsSource="{Binding Preview.Items}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="8" Padding="10" Margin="0,3">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Bytes, Converter={StaticResource ByteSizeConverter}}" Margin="12,0,0,0" Foreground="{DynamicResource AccentBrush}"/>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding SourcePath}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,4"/>
+                                    <TextBlock Text="{Binding ActionLabel}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding DestinationFolder, StringFormat=Destino: {0}}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource AccentBrush}"/>
+                                    <TextBlock Text="{Binding RetainedPath, StringFormat=Se conserva: {0}}" TextWrapping="Wrap" FontSize="11"
+                                               Visibility="{Binding HasRetainedPath, Converter={StaticResource BoolToVisibility}}"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </TabItem>
+            <TabItem Header="Resumen" Foreground="{DynamicResource TextBrush}" Background="{DynamicResource SurfaceAltBrush}">
+                <Border Style="{StaticResource CardBorder}" Padding="0">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding GroupsTitle}" FontWeight="SemiBold" Margin="14,12,14,6" Foreground="{DynamicResource TextBrush}"/>
+                        <ListBox ItemsSource="{Binding Preview.Groups}" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="4" MinHeight="80">
+                            <ListBox.Style>
+                                <Style TargetType="ListBox" BasedOn="{StaticResource {x:Type ListBox}}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Preview.Groups.Count}" Value="0">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ListBox.Style>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="6,4" Padding="10,8" CornerRadius="8" Background="{DynamicResource SurfaceAltBrush}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                                                <TextBlock Text="{Binding ActionLabel}" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Margin="12,0" Foreground="{DynamicResource MutedBrush}" Text="{Binding Count, StringFormat={}{0} arch.}"/>
+                                            <TextBlock Grid.Column="2" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Text="{Binding Bytes, Converter={StaticResource ByteSizeConverter}}"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock Text="Sin desglose extra · las cifras de arriba lo resumen · 100% local." Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,24">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Preview.Groups.Count}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </DockPanel>
+                </Border>
+            </TabItem>
+        </TabControl>
+        <TextBlock Grid.Row="3" Text="{Binding Note}" Foreground="{DynamicResource MutedBrush}" Margin="0,10,0,12" TextWrapping="Wrap" FontSize="12"/>
+        <DockPanel Grid.Row="4" LastChildFill="False">
+            <TextBlock DockPanel.Dock="Left" Text="{Binding KeyboardHint}" Foreground="{DynamicResource MutedBrush}" FontSize="11" VerticalAlignment="Center"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="{Binding CancelLabel}" Style="{StaticResource SecondaryButton}" IsCancel="True" Click="Cancel_Click" Margin="0,0,8,0" MinWidth="100" ToolTip="Esc · cierra sin aplicar · nada se modifica"/>
+                <Button x:Name="ConfirmButton" Content="{Binding ConfirmLabel}" Style="{StaticResource SuccessButton}" IsDefault="True" Click="Confirm_Click" MinWidth="160" Padding="18,10" ToolTip="{Binding ConfirmToolTip}" Visibility="{Binding ShowConfirm, Converter={StaticResource BoolToVisibility}}"/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

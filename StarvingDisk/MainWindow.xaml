@@ -1,0 +1,792 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:views="clr-namespace:StarvingDisk.Views" xmlns:ui="clr-namespace:StarvingDisk.Presentation" xmlns:models="clr-namespace:StarvingDisk.Models" x:Class="StarvingDisk.MainWindow" Title="{Binding WindowTitleText}" Width="1180" Height="820" MinWidth="960" MinHeight="700" WindowStartupLocation="CenterScreen" Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}" UseLayoutRounding="True" SnapsToDevicePixels="True" AllowDrop="True" DragOver="Window_OnDragOver" Drop="Window_OnDrop" ui:Motion.Enabled="{Binding SettingsVM.AnimationsEnabled}">
+    <Window.InputBindings>
+        <KeyBinding Key="E" Modifiers="Control" Command="{Binding ScanVM.ScanCommand}"/>
+        <KeyBinding Key="F5" Command="{Binding ScanVM.ScanCommand}"/>
+        <KeyBinding Key="O" Modifiers="Control" Command="{Binding ActionVM.OrganizeFolderCommand}"/>
+        <KeyBinding Key="Enter" Modifiers="Control" Command="{Binding ActionVM.ApplySafeCommand}"/>
+        <KeyBinding Key="Z" Modifiers="Control" Command="{Binding ActionVM.UndoCommand}"/>
+        <KeyBinding Key="Escape" Command="{Binding CancelScanCommand}"/>
+        <KeyBinding Key="A" Modifiers="Control" Command="{Binding SelectAllVisibleCommand}"/>
+        <KeyBinding Key="F" Modifiers="Control" Command="{Binding FocusSearchCommand}"/>
+        <KeyBinding Key="H" Modifiers="Control" Command="{Binding OpenHistoryCommand}"/>
+    </Window.InputBindings>
+    <Grid Margin="20,12,20,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="64"/>
+            <RowDefinition Height="64"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="42"/>
+        </Grid.RowDefinitions>
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+                <ui:PixelIcon Kind="disk"/>
+                <StackPanel Margin="10,0,0,0">
+                    <TextBlock Text="StarvingDisk" FontSize="20" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding AppVersionText}" Style="{StaticResource HintText}" FontSize="10"/>
+                </StackPanel>
+            </StackPanel>
+            <StackPanel x:Name="WindowsFolderShortcuts" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                <Button Command="{Binding SelectWindowsFolderAndScanCommand}" CommandParameter="{x:Static models:WindowsFolder.Desktop}" Tag="{Binding CurrentWindowsFolder, Converter={StaticResource EqualityToBool}, ConverterParameter=Desktop}" Style="{StaticResource WindowsFolderButton}" ToolTip="Analizar Escritorio" AutomationProperties.Name="Analizar Escritorio">
+                    <StackPanel><ui:PixelIcon Kind="system"/><TextBlock Text="Escritorio" HorizontalAlignment="Center" Margin="0,2,0,0"/></StackPanel>
+                </Button>
+                <Button Command="{Binding SelectWindowsFolderAndScanCommand}" CommandParameter="{x:Static models:WindowsFolder.Downloads}" Tag="{Binding CurrentWindowsFolder, Converter={StaticResource EqualityToBool}, ConverterParameter=Downloads}" Style="{StaticResource WindowsFolderButton}" ToolTip="Analizar Descargas" AutomationProperties.Name="Analizar Descargas">
+                    <StackPanel><ui:PixelIcon Kind="downloads"/><TextBlock Text="Descargas" HorizontalAlignment="Center" Margin="0,2,0,0"/></StackPanel>
+                </Button>
+                <Button Command="{Binding SelectWindowsFolderAndScanCommand}" CommandParameter="{x:Static models:WindowsFolder.Documents}" Tag="{Binding CurrentWindowsFolder, Converter={StaticResource EqualityToBool}, ConverterParameter=Documents}" Style="{StaticResource WindowsFolderButton}" ToolTip="Analizar Documentos" AutomationProperties.Name="Analizar Documentos">
+                    <StackPanel><ui:PixelIcon Kind="documents"/><TextBlock Text="Documentos" HorizontalAlignment="Center" Margin="0,2,0,0"/></StackPanel>
+                </Button>
+                <Button Command="{Binding SelectWindowsFolderAndScanCommand}" CommandParameter="{x:Static models:WindowsFolder.Pictures}" Tag="{Binding CurrentWindowsFolder, Converter={StaticResource EqualityToBool}, ConverterParameter=Pictures}" Style="{StaticResource WindowsFolderButton}" ToolTip="Analizar Imágenes" AutomationProperties.Name="Analizar Imágenes">
+                    <StackPanel><ui:PixelIcon Kind="images"/><TextBlock Text="Imágenes" HorizontalAlignment="Center" Margin="0,2,0,0"/></StackPanel>
+                </Button>
+                <Button Command="{Binding SelectWindowsFolderAndScanCommand}" CommandParameter="{x:Static models:WindowsFolder.Music}" Tag="{Binding CurrentWindowsFolder, Converter={StaticResource EqualityToBool}, ConverterParameter=Music}" Style="{StaticResource WindowsFolderButton}" ToolTip="Analizar Música" AutomationProperties.Name="Analizar Música">
+                    <StackPanel><ui:PixelIcon Kind="music"/><TextBlock Text="Música" HorizontalAlignment="Center" Margin="0,2,0,0"/></StackPanel>
+                </Button>
+                <Button Command="{Binding SelectWindowsFolderAndScanCommand}" CommandParameter="{x:Static models:WindowsFolder.Videos}" Tag="{Binding CurrentWindowsFolder, Converter={StaticResource EqualityToBool}, ConverterParameter=Videos}" Style="{StaticResource WindowsFolderButton}" ToolTip="Analizar Vídeos" AutomationProperties.Name="Analizar Vídeos">
+                    <StackPanel><ui:PixelIcon Kind="video"/><TextBlock Text="Vídeos" HorizontalAlignment="Center" Margin="0,2,0,0"/></StackPanel>
+                </Button>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Command="{Binding BrowseFolderCommand}" Style="{StaticResource IconButton}" ToolTip="Elegir otra carpeta" AutomationProperties.Name="Elegir otra carpeta"><ui:PixelIcon Kind="folder"/></Button>
+                <Button Command="{Binding ShowSettingsCommand}" Style="{StaticResource IconButton}" ToolTip="Tema y apariencia" AutomationProperties.Name="Tema y apariencia">
+                    <ui:PixelIcon Kind="sun"/>
+                </Button>
+                <Button Command="{Binding ActionVM.UndoCommand}" Style="{StaticResource ActionButton}" Margin="8,0,0,0" ToolTip="{Binding ActionVM.UndoToolTip}" AutomationProperties.Name="Deshacer">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:PixelIcon Kind="undo"/>
+                        <TextBlock Text="Deshacer" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="10,6" Margin="0,0,0,12">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <CheckBox Content="Subcarpetas" IsChecked="{Binding ScanVM.IncludeSubfolders}" IsEnabled="{Binding ScanVM.IsBusy, Converter={StaticResource InverseBool}}" VerticalAlignment="Center" Margin="8,0,14,0" ToolTip="Incluye los archivos de las subcarpetas en los resultados."/>
+                    <Button Command="{Binding ScanVM.AnalyzeSystemDriveCommand}" Style="{StaticResource IconButton}" ToolTip="Analizar disco de Windows" AutomationProperties.Name="Analizar disco de Windows">
+                        <ui:PixelIcon Kind="disk"/>
+                    </Button>
+                    <Button Command="{Binding ScanVM.ScanCommand}" Style="{StaticResource AccentAction}" Margin="6,0,0,0" AutomationProperties.Name="Analizar">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:PixelIcon Kind="scan"/>
+                            <TextBlock Text="Analizar" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center" Margin="8,0,10,0">
+                    <TextBlock Text="{Binding ScanVM.FolderDisplayName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding ScanVM.FolderPath}" Style="{StaticResource HintText}" FontSize="10" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding ScanVM.ScanScopeHint}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="158"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <DockPanel Grid.Column="0" LastChildFill="False">
+                <StackPanel DockPanel.Dock="Top">
+                    <RadioButton GroupName="Navigation" Style="{StaticResource PixelNav}" IsChecked="{Binding ActiveSection, Mode=OneWay, Converter={StaticResource EqualityToBool}, ConverterParameter=Overview}" Command="{Binding ShowOverviewCommand}" AutomationProperties.Name="Resumen">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:PixelIcon Kind="disk"/>
+                            <TextBlock Text="Resumen" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton GroupName="Navigation" Style="{StaticResource PixelNav}" IsChecked="{Binding ActiveSection, Mode=OneWay, Converter={StaticResource EqualityToBool}, ConverterParameter=DiskMap}" Command="{Binding ShowDiskMapCommand}" AutomationProperties.Name="Mapa">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:PixelIcon Kind="map"/>
+                            <TextBlock Text="Mapa" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton GroupName="Navigation" Style="{StaticResource PixelNav}" IsChecked="{Binding ActiveSection, Mode=OneWay, Converter={StaticResource EqualityToBool}, ConverterParameter=AutoClean}" Command="{Binding ShowAutoCleanCommand}" AutomationProperties.Name="Archivos">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:PixelIcon Kind="review"/>
+                            <TextBlock Text="Archivos" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton GroupName="Navigation" Style="{StaticResource PixelNav}" IsChecked="{Binding ActiveSection, Mode=OneWay, Converter={StaticResource EqualityToBool}, ConverterParameter=Projects}" Command="{Binding ShowProjectsCommand}" AutomationProperties.Name="Proyectos">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:PixelIcon Kind="projects"/>
+                            <TextBlock Text="Proyectos" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton GroupName="Navigation" Style="{StaticResource PixelNav}" IsChecked="{Binding ActiveSection, Mode=OneWay, Converter={StaticResource EqualityToBool}, ConverterParameter=Applications}" Command="{Binding ShowApplicationsCommand}" AutomationProperties.Name="Aplicaciones">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:PixelIcon Kind="system"/>
+                            <TextBlock Text="Aplicaciones" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton GroupName="Navigation" Style="{StaticResource PixelNav}" IsChecked="{Binding ActiveSection, Mode=OneWay, Converter={StaticResource EqualityToBool}, ConverterParameter=SmartRules}" Command="{Binding ShowRulesCommand}" AutomationProperties.Name="Reglas">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:PixelIcon Kind="rules"/>
+                            <TextBlock Text="Reglas" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton GroupName="Navigation" Style="{StaticResource PixelNav}" IsChecked="{Binding ActiveSection, Mode=OneWay, Converter={StaticResource EqualityToBool}, ConverterParameter=History}" Command="{Binding ShowHistoryCommand}" AutomationProperties.Name="Historial">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:PixelIcon Kind="history"/>
+                            <TextBlock Text="Historial" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton GroupName="Navigation" Style="{StaticResource PixelNav}" IsChecked="{Binding ActiveSection, Mode=OneWay, Converter={StaticResource EqualityToBool}, ConverterParameter=Settings}" Command="{Binding ShowSettingsCommand}" AutomationProperties.Name="Ajustes">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:PixelIcon Kind="settings"/>
+                            <TextBlock Text="Ajustes" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
+                <Border DockPanel.Dock="Bottom" Padding="12" Background="{DynamicResource SurfaceBrush}" CornerRadius="10" Margin="0,12,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:PixelIcon Kind="shield"/>
+                        <StackPanel Margin="8,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="Local" FontWeight="SemiBold"/>
+                            <TextBlock Text="Sin nube" Style="{StaticResource HintText}" FontSize="10"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </DockPanel>
+            <Border Grid.Column="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="16" Padding="22">
+                <Grid>
+                    <Grid Visibility="{Binding ActiveSection, Converter={StaticResource EqualityToVisibility}, ConverterParameter=Applications}" ui:Motion.Enter="True">
+                        <views:ApplicationsView DataContext="{Binding ApplicationsVM}"/>
+                    </Grid>
+                    <Grid Visibility="{Binding ActiveSection, Converter={StaticResource EqualityToVisibility}, ConverterParameter=DiskMap}" ui:Motion.Enter="True">
+                        <views:DiskMapView DataContext="{Binding MapVM}"/>
+                    </Grid>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding ActiveSection, Converter={StaticResource EqualityToVisibility}, ConverterParameter=Overview}" ui:Motion.Enter="True">
+                        <StackPanel>
+                            <TextBlock Text="Tu espacio, bajo control" Style="{StaticResource PageTitle}"/>
+                            <TextBlock Text="{Binding HeroHeadline}" Style="{StaticResource HintText}" Margin="0,-10,0,12"/>
+                            <Border x:Name="OverviewInventoryNotice" Style="{StaticResource CardBorder}" Margin="0,0,0,16" Padding="14" Visibility="{Binding ShowInventoryReviewNotice, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Estado del inventario y revisión pendiente">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding SafeCtaText}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding SafeCtaSubtitle}" Style="{StaticResource HintText}" Margin="0,6,0,8"/>
+                                    <TextBlock Text="El inventario no acredita espacio liberado. Consulta Actividad para revisar el resultado de las operaciones." Style="{StaticResource HintText}" FontSize="11"/>
+                                    <Button Content="Revisar archivos" Command="{Binding ShowAutoCleanCommand}" Style="{StaticResource ActionButton}" HorizontalAlignment="Left" Margin="0,10,0,0" AutomationProperties.Name="Abrir archivos para revisar el inventario actual"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="12" Padding="14" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="Actualizar" Style="{StaticResource ActionButton}" Command="{Binding ScanVM.RefreshDrivesCommand}" IsEnabled="{Binding ScanVM.IsRefreshingDrives, Converter={StaticResource InverseBool}}" AutomationProperties.Name="Actualizar unidades"/>
+                                        <TextBlock Text="Tus unidades" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding ScanVM.DriveStatus}" Style="{StaticResource HintText}" Margin="0,6,0,8"/>
+                                    <ItemsControl ItemsSource="{Binding ScanVM.Volumes}" IsEnabled="{Binding ScanVM.IsBusy, Converter={StaticResource InverseBool}}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="12" Margin="0,4">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel Margin="0,0,12,0">
+                                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding RootPath}"/>
+                                                            <TextBlock Text="{Binding TypeText}" Style="{StaticResource HintText}" FontSize="11"/>
+                                                            <ProgressBar Value="{Binding UsedPercentage, Mode=OneWay}" Maximum="100" Height="5" Margin="0,7,0,6" AutomationProperties.Name="Porcentaje de ocupación de la unidad"/>
+                                                            <TextBlock Text="{Binding CapacityText}" Style="{StaticResource HintText}"/>
+                                                            <TextBlock Text="{Binding AvailableText}" Style="{StaticResource HintText}"/>
+                                                        </StackPanel>
+                                                        <Button Grid.Column="1" Content="Analizar" VerticalAlignment="Center" Style="{StaticResource ActionButton}" IsEnabled="{Binding CanAnalyze}" Command="{Binding DataContext.ScanVM.AnalyzeDriveCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" ToolTip="Analizar esta unidad y revisar los archivos encontrados." AutomationProperties.Name="{Binding Name, StringFormat=Analizar unidad {0}}"/>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="Analizar no modifica archivos. El inventario puede ser parcial: hasta 50 000 archivos, 10 000 carpetas y 2 minutos activos. Unidades de red y ópticas excluidas." Style="{StaticResource HintText}" FontSize="11" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Grid Margin="0,2,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="280"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <views:DonutChartControl DocumentsCount="{Binding DocumentsCount}" MediaCount="{Binding MediaCount}" InstallersCount="{Binding InstallersCount}" ArchivesCount="{Binding ArchivesCount}" TotalCount="{Binding OverviewTotalCount}" IsScanning="{Binding ScanVM.IsBusy}"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="20,0,0,0">
+                                    <TextBlock Text="{Binding OverviewSize}" FontSize="34" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Tamaño lógico por ruta · puede repetir enlaces físicos" Style="{StaticResource HintText}" Margin="0,2,0,18"/>
+                                    <WrapPanel Margin="0,0,0,18">
+                                        <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
+                                            <TextBlock Text="{Binding OverviewProtected}"/>
+                                        </Border>
+                                        <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="8" Padding="10,6" Margin="0,0,0,8">
+                                            <TextBlock Text="{Binding OverviewProjects}"/>
+                                        </Border>
+                                    </WrapPanel>
+                                    <Button Style="{StaticResource AccentAction}" Command="{Binding OrganizeInOneClickCommand}" HorizontalAlignment="Left" ToolTip="{Binding OrganizeToolTip}" AutomationProperties.Name="{Binding PrimaryActionText}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:PixelIcon Kind="folder"/>
+                                            <TextBlock Text="{Binding PrimaryActionText}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <TextBlock Text="Vista previa antes de aplicar" Style="{StaticResource HintText}" FontSize="11" Margin="0,10,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                            <UniformGrid Columns="3" Margin="0,0,0,16">
+                                <Button Style="{StaticResource ActionButton}" Command="{Binding ShowAutoCleanCommand}" Margin="0,0,8,0" AutomationProperties.Name="Revisar archivos">
+                                    <StackPanel>
+                                        <ui:PixelIcon Kind="review"/>
+                                        <TextBlock Text="Revisar archivos" Margin="0,8,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource ActionButton}" Command="{Binding ShowProjectsCommand}" Margin="0,0,8,0" AutomationProperties.Name="Mis proyectos">
+                                    <StackPanel>
+                                        <ui:PixelIcon Kind="projects"/>
+                                        <TextBlock Text="Mis proyectos" Margin="0,8,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource ActionButton}" Command="{Binding ShowDiskMapCommand}" Margin="0,0,8,0" AutomationProperties.Name="Mapa del espacio">
+                                    <StackPanel>
+                                        <ui:PixelIcon Kind="map"/>
+                                        <TextBlock Text="Mapa del espacio" Margin="0,8,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                            </UniformGrid>
+                            <StackPanel x:Name="OverviewDetails">
+                            <views:FolderActivityView x:Name="FolderActivityPanel" DataContext="{Binding ScanVM}" Margin="0,0,0,16"/>
+                            <views:ScanChangesView x:Name="ScanChangesPanel" DataContext="{Binding ChangesVM}" Margin="0,0,0,16"/>
+                            <Expander x:Name="FolderSpaceDetails" Style="{StaticResource OverviewDisclosure}" Margin="0,0,0,12" AutomationProperties.Name="Espacio por carpeta" AutomationProperties.HelpText="Muestra las carpetas de mayor tamaño dentro del análisis actual">
+                                <Expander.Header>
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <ui:PixelIcon Kind="folder" Width="24" Height="24" VerticalAlignment="Center"/>
+                                        <StackPanel Grid.Column="1"><TextBlock Text="Espacio por carpeta" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/><TextBlock Text="Identifica qué carpetas ocupan más en este análisis" Style="{StaticResource HintText}" FontSize="11" Margin="0,4,0,0"/></StackPanel>
+                                    </Grid>
+                                </Expander.Header>
+                                <StackPanel>
+                                <TextBlock x:Name="FoldersEmptyState" Text="Analiza una carpeta para ver cómo se distribuye su tamaño." Margin="0,12,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource HintText}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers><DataTrigger Binding="{Binding ScanVM.LargestFolders.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <ItemsControl ItemsSource="{Binding ScanVM.LargestFolders}" Margin="0,10,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="8" Padding="10" Margin="0,3">
+                                                <DockPanel>
+                                                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Command="{Binding DataContext.ScanVM.AnalyzeFolderCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding FullPath}" ToolTip="Analizar esta carpeta" AutomationProperties.Name="Analizar esta carpeta">
+                                                        <ui:PixelIcon Kind="scan"/>
+                                                    </Button>
+                                                    <StackPanel ToolTip="{Binding FullPath}">
+                                                        <DockPanel>
+                                                            <TextBlock DockPanel.Dock="Right" Text="{Binding PercentageText}" Foreground="{DynamicResource AccentBrush}" Margin="12,0,8,0" FontSize="11" ToolTip="Porcentaje del tamaño lógico analizado"/>
+                                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                                        </DockPanel>
+                                                        <TextBlock Text="{Binding SizeText}" Style="{StaticResource HintText}"/>
+                                                    <ProgressBar Value="{Binding Percentage, Mode=OneWay}" Height="8" Margin="0,6,8,0" ToolTip="Proporción del tamaño analizado" AutomationProperties.Name="Porcentaje del tamaño lógico analizado"/>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                </StackPanel>
+                            </Expander>
+                            <Expander x:Name="ScanCoverageDetails" Style="{StaticResource OverviewDisclosure}" AutomationProperties.Name="Cobertura y detalles" AutomationProperties.HelpText="Muestra el alcance del análisis, las mediciones y las rutas omitidas">
+                                <Expander.Header>
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <ui:PixelIcon Kind="scan" Width="24" Height="24" VerticalAlignment="Center"/>
+                                        <StackPanel Grid.Column="1"><TextBlock Text="Cobertura y detalles" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/><TextBlock Text="Comprueba qué se analizó y qué quedó fuera" Style="{StaticResource HintText}" FontSize="11" Margin="0,4,0,0"/></StackPanel>
+                                    </Grid>
+                                </Expander.Header>
+                                <StackPanel Margin="0,10,0,0">
+                                    <TextBlock Text="{Binding ScanVM.VolumeText}" Style="{StaticResource HintText}"/>
+                                    <TextBlock Text="{Binding ScanVM.StorageMeasurementText}" Style="{StaticResource HintText}" Margin="0,8,0,0"/>
+                                    <TextBlock Text="{Binding ScanVM.DuplicateStatusText}" Style="{StaticResource HintText}" Margin="0,8,0,0"/>
+                                    <TextBlock Text="{Binding HeroSpaceSummary}" Style="{StaticResource HintText}" Margin="0,6"/>
+                                    <TextBlock Text="{Binding ScanVM.CoverageText}" Style="{StaticResource HintText}"/>
+                                    <TextBlock Text="{Binding ScanVM.OmissionText}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Margin="0,6"/>
+                                    <Expander Header="{Binding ScanVM.IssueDetailsText}">
+                                        <ItemsControl ItemsSource="{Binding ScanVM.LastResult.Issues}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Margin="8,5">
+                                                        <TextBlock Text="{Binding Path}" TextWrapping="Wrap"/>
+                                                        <TextBlock Text="{Binding Reason}" Style="{StaticResource HintText}"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Expander>
+                                </StackPanel>
+                            </Expander>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <Grid Visibility="{Binding ActiveSection, Converter={StaticResource EqualityToVisibility}, ConverterParameter=AutoClean}" ui:Motion.Enter="True">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Revisar archivos" Style="{StaticResource PageTitle}"/>
+                        <StackPanel Grid.Row="1" Margin="0,0,0,12">
+                            <Expander x:Name="DuplicateDiagnostics" Header="{Binding ScanVM.DuplicateStatusText}" Margin="0,0,0,8">
+                                <ListBox ItemsSource="{Binding ScanVM.DuplicateIssues}" MaxHeight="160" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" AutomationProperties.Name="Incidencias de la búsqueda de duplicados">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="6,4">
+                                                <TextBlock Text="{Binding Path}" TextWrapping="Wrap"/>
+                                                <TextBlock Text="{Binding Reason}" Style="{StaticResource HintText}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Expander>
+                            <DockPanel Margin="0,0,0,10">
+                                <ComboBox DockPanel.Dock="Right" Width="193" Margin="12,0,0,0" ItemsSource="{Binding SortOptions}" SelectedValue="{Binding FileSort}" SelectedValuePath="Value" DisplayMemberPath="Label" AutomationProperties.Name="Ordenar archivos"/>
+                                <WrapPanel Orientation="Horizontal">
+                                    <RadioButton GroupName="ReviewViews" Style="{StaticResource PixelNav}" Padding="8,4" MinHeight="42" Margin="0,0,5,0" IsChecked="{Binding ReviewView, Mode=OneWay, Converter={StaticResource EqualityToBool}, ConverterParameter=All}" Command="{Binding OpenReviewViewCommand}" CommandParameter="All" AutomationProperties.Name="Todos" ToolTip="Todos los archivos del análisis">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:PixelIcon Kind="documents"/>
+                                            <TextBlock Text="Todos" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton GroupName="ReviewViews" Style="{StaticResource PixelNav}" Padding="8,4" MinHeight="42" Margin="0,0,5,0" IsChecked="{Binding ReviewView, Mode=OneWay, Converter={StaticResource EqualityToBool}, ConverterParameter=Large}" Command="{Binding OpenReviewViewCommand}" CommandParameter="Large" AutomationProperties.Name="Grandes" ToolTip="Archivos de 100 MB o más. El tamaño no indica que sean basura.">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:PixelIcon Kind="disk"/>
+                                            <TextBlock Text="Grandes" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton GroupName="ReviewViews" Style="{StaticResource PixelNav}" Padding="8,4" MinHeight="42" Margin="0,0,5,0" IsChecked="{Binding ReviewView, Mode=OneWay, Converter={StaticResource EqualityToBool}, ConverterParameter=Pending}" Command="{Binding OpenReviewViewCommand}" CommandParameter="Pending" AutomationProperties.Name="Pendientes" ToolTip="Archivos marcados para revisar después">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:PixelIcon Kind="history"/>
+                                            <TextBlock Text="Pendientes" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton GroupName="ReviewViews" Style="{StaticResource PixelNav}" Padding="8,4" MinHeight="42" Margin="0,0,5,0" IsChecked="{Binding ReviewView, Mode=OneWay, Converter={StaticResource EqualityToBool}, ConverterParameter=Changes}" Command="{Binding OpenReviewViewCommand}" CommandParameter="Changes" AutomationProperties.Name="Novedades" ToolTip="Archivos nuevos o con metadatos cambiados respecto a la referencia anterior">
+                                        <StackPanel Orientation="Horizontal"><ui:PixelIcon Kind="history"/><TextBlock Text="Novedades" VerticalAlignment="Center" Margin="6,0,0,0"/></StackPanel>
+                                    </RadioButton>
+                                </WrapPanel>
+                            </DockPanel>
+                            <TextBlock Text="{Binding ChangesViewHint}" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="{Binding IsChangesView, Converter={StaticResource BoolToVisibility}}"/>
+                            <DockPanel Margin="0,0,0,10">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="10,0,0,0">
+                                    <Button Command="{Binding SelectSafeVisibleCommand}" Style="{StaticResource ActionButton}" Margin="0,0,6,0" ToolTip="Marcar solo sugerencias seguras visibles" AutomationProperties.Name="Sugeridas">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="Sugeridas" Margin="0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding SelectAllVisibleCommand}" Style="{StaticResource ActionButton}" Margin="0,0,6,0" AutomationProperties.Name="Todas">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="Todas" Margin="0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding SelectNoneCommand}" Style="{StaticResource ActionButton}" AutomationProperties.Name="Ninguna">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="Ninguna" Margin="0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <Grid>
+                                    <TextBox x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=250}" MaxLength="512" Padding="42,10,10,10" AutomationProperties.Name="Buscar archivos" ToolTip="Busca sin distinguir acentos. Combina palabras, usa comillas para frases o -palabra para excluir. Se muestran hasta 2000 coincidencias."/>
+                                    <ui:PixelIcon Kind="scan" HorizontalAlignment="Left" Margin="5,0,0,0" IsHitTestVisible="False"/>
+                                    <TextBlock Text="Buscar archivos…" Margin="42,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False" Foreground="{DynamicResource MutedBrush}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SearchText}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </DockPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ComboBox ItemsSource="{Binding ReviewFilters}" SelectedItem="{Binding SelectedReviewFilter}" DisplayMemberPath="Label" Margin="0,0,8,0" ToolTip="Prioridad orientativa, no probabilidad de basura"/>
+                                <ComboBox Grid.Column="1" ItemsSource="{Binding ProjectFilters}" SelectedItem="{Binding SelectedProjectFilter}" DisplayMemberPath="Label" Margin="0,0,8,0"/>
+                                <ComboBox x:Name="DateReviewFilter" Grid.Column="2" ItemsSource="{Binding DateFilters}" SelectedValue="{Binding DateFilter}" SelectedValuePath="Value" DisplayMemberPath="Label"
+                                          AutomationProperties.Name="Filtrar archivos por fecha" ToolTip="Filtra por última modificación o por último acceso registrado"/>
+                                <Button Command="{Binding ClearListFiltersCommand}" Style="{StaticResource IconButton}" ToolTip="Restablecer filtros" AutomationProperties.Name="Restablecer filtros" Grid.Column="3" Margin="8,0,0,0">
+                                    <ui:PixelIcon Kind="undo"/>
+                                </Button>
+                            </Grid>
+                            <TextBlock Text="Windows puede demorar u omitir las actualizaciones del último acceso. Usa esa fecha como pista al revisar."
+                                       Style="{StaticResource HintText}" Margin="0,6,0,0" Visibility="{Binding ShowAccessEvidenceHint, Converter={StaticResource BoolToVisibility}}"/>
+                        </StackPanel>
+                        <Grid Grid.Row="2">
+                            <ListBox IsEnabled="{Binding ScanVM.IsBusy, Converter={StaticResource InverseBool}}" ItemsSource="{Binding Files}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" Visibility="{Binding HasVisibleFiles, Converter={StaticResource BoolToVisibility}}">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                        <Setter Property="Padding" Value="0"/>
+                                        <Setter Property="Margin" Value="0,3"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border x:Name="row" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10,7">
+                                                        <ContentPresenter/>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                            <Setter TargetName="row" Property="Background" Value="{DynamicResource HoverBrush}"/>
+                                                            <Setter TargetName="row" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                        </DataTrigger>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="row" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                        </Trigger>
+                                                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                                            <Setter TargetName="row" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <Grid>
+                                                <Grid.InputBindings>
+                                                    <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding DataContext.OpenFileCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
+                                                </Grid.InputBindings>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="40"/>
+                                                    <ColumnDefinition Width="72"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <CheckBox IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanSelect}" VerticalAlignment="Center" Margin="0,0,8,0" AutomationProperties.Name="Marcar archivo"/>
+                                                <ui:PixelIcon Kind="{Binding IconKind}" Grid.Column="1" Margin="0,0,10,0"/>
+                                                <StackPanel Grid.Column="2" VerticalAlignment="Center" ToolTip="{Binding FullPath}">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding ActionText}" Style="{StaticResource HintText}" FontSize="11" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                                <Border Grid.Column="3" Background="{DynamicResource SurfaceBrush}" CornerRadius="6" Padding="4" VerticalAlignment="Center" ToolTip="{Binding ReviewPriorityText}" AutomationProperties.HelpText="Prioridad orientativa. No es una probabilidad ni autoriza eliminar.">
+                                                    <TextBlock Text="{Binding PriorityChip}" TextAlignment="Center" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold"/>
+                                                </Border>
+                                                <TextBlock Grid.Column="4" Text="{Binding SizeText}" Style="{StaticResource HintText}" TextAlignment="Right" VerticalAlignment="Center" Margin="6,0,8,0"/>
+                                                <StackPanel Grid.Column="5" Orientation="Horizontal">
+                                                    <Button Style="{StaticResource IconButton}"
+                                                            Command="{Binding DataContext.ActionVM.TrashFileCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            CommandParameter="{Binding}" ToolTip="Revisar este archivo antes de enviarlo a la Papelera"
+                                                            AutomationProperties.Name="{Binding Name, StringFormat=Enviar a la Papelera: {0}}">
+                                                        <ui:PixelIcon Kind="trash"/>
+                                                    </Button>
+                                                    <Button Style="{StaticResource IconButton}" Command="{Binding DataContext.KeepFileCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" ToolTip="Conservar · evitar papelera" AutomationProperties.Name="Conservar · evitar papelera">
+                                                        <ui:PixelIcon Kind="keep"/>
+                                                    </Button>
+                                                    <Button Style="{StaticResource IconButton}" Command="{Binding DataContext.ProtectFileCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" ToolTip="Proteger · bloquear movimientos y papelera" AutomationProperties.Name="Proteger · bloquear movimientos y papelera">
+                                                        <ui:PixelIcon Kind="shield"/>
+                                                    </Button>
+                                                    <ToggleButton Style="{StaticResource DetailToggle}" IsChecked="{Binding IsDetailsExpanded}" ToolTip="Ver detalles y más acciones" AutomationProperties.Name="Ver detalles del archivo">
+                                                        <ui:PixelIcon Kind="info"/>
+                                                    </ToggleButton>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Border Visibility="{Binding IsDetailsExpanded, Converter={StaticResource BoolToVisibility}}" Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="12" Margin="0,10,0,0" ui:Motion.Enter="True">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding FullPath}" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="{Binding FileDatesText}" Style="{StaticResource HintText}" Margin="0,4,0,0"/>
+                                                    <TextBlock Text="{Binding Reason}" Style="{StaticResource HintText}" Margin="0,6"/>
+                                                    <TextBlock Text="{Binding ReviewPriorityText}" Style="{StaticResource HintText}"/>
+                                                    <TextBlock Text="{Binding ProjectText}" Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,8"/>
+                                                    <WrapPanel>
+                                                        <Button Content="Comparar duplicados" Command="{Binding DataContext.CompareDuplicatesCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Visibility="{Binding CanCompareDuplicates, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource ActionButton}" Margin="0,0,6,6" AutomationProperties.Name="Comparar copias del archivo"/>
+                                                        <Button Content="Abrir" Command="{Binding DataContext.OpenFileCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Style="{StaticResource ActionButton}" Margin="0,0,6,6"/>
+                                                        <Button Content="Mover a…" Command="{Binding DataContext.MoveFileToExistingFolderCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Style="{StaticResource ActionButton}" Margin="0,0,6,6"/>
+                                                        <Button Content="Asignar proyecto" Command="{Binding DataContext.AssignProjectCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Style="{StaticResource ActionButton}" Margin="0,0,6,6"/>
+                                                        <Button Content="Revisar después" Command="{Binding DataContext.ReviewLaterCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Style="{StaticResource ActionButton}" Margin="0,0,6,6" ToolTip="Excluye este archivo de cambios hasta restablecer la decisión"/>
+                                                        <Button Content="Restablecer decisión" Command="{Binding DataContext.ResetFileDecisionCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Style="{StaticResource ActionButton}" Margin="0,0,6,6"/>
+                                                    </WrapPanel>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" VerticalContentAlignment="Center" Visibility="{Binding HasVisibleFiles, Converter={StaticResource InverseBoolToVisibility}}">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,8">
+                                <ui:PixelIcon Kind="folder" Width="40" Height="40">
+                                    <ui:PixelIcon.Style><Style TargetType="ui:PixelIcon"><Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsChangesView}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                    </Style.Triggers></Style></ui:PixelIcon.Style>
+                                </ui:PixelIcon>
+                                <TextBlock Text="{Binding EmptyListTitle}" FontSize="18" Margin="0,8,0,6" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="440"/>
+                                <TextBlock Text="{Binding EmptyListSubtitle}" Style="{StaticResource HintText}" TextAlignment="Center" MaxWidth="440" Margin="0,0,0,8"/>
+                                <Button Content="Ver todos" Command="{Binding OpenReviewViewCommand}" CommandParameter="All" Style="{StaticResource ActionButton}" HorizontalAlignment="Center" Visibility="{Binding HasScanResults, Converter={StaticResource BoolToVisibility}}"/>
+                                <Button Command="{Binding ScanVM.ScanCommand}" Style="{StaticResource AccentAction}" HorizontalAlignment="Center" AutomationProperties.Name="Analizar carpeta" Visibility="{Binding HasScanResults, Converter={StaticResource InverseBoolToVisibility}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Analizar carpeta" Margin="0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
+                        <StackPanel Grid.Row="3">
+                            <Border Visibility="{Binding HasHiddenSelection, Converter={StaticResource BoolToVisibility}}" Background="{DynamicResource HoverBrush}" CornerRadius="8" Padding="10,6" Margin="0,10,0,0">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Desmarcar ocultos" Command="{Binding UnselectHiddenCommand}" Style="{StaticResource ActionButton}" Padding="8,4" MinHeight="30"/>
+                                    <TextBlock Text="{Binding HiddenSelectionText}" VerticalAlignment="Center" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap"/>
+                                </DockPanel>
+                            </Border>
+                            <StackPanel Margin="0,10,0,0">
+                                <TextBlock Text="{Binding FilesDisplayText}" Style="{StaticResource HintText}" FontSize="10"/>
+                                <TextBlock Text="{Binding SelectionCaption}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding ActionVM.TrashSelectionHint}" Style="{StaticResource HintText}" FontSize="10" Margin="0,4,0,6"/>
+                                <WrapPanel x:Name="ReviewSelectionActions" HorizontalAlignment="Right">
+                                    <Button Content="Organizar con IA local…" Command="{Binding ReviewLocalOrganizationCommand}"
+                                            Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibility}}"
+                                            Style="{StaticResource ActionButton}" Margin="0,0,8,4"/>
+                                    <Button Command="{Binding CreateFolderAndMoveCommand}" Style="{StaticResource IconButton}" ToolTip="Crear carpeta y mover los marcados" AutomationProperties.Name="Crear carpeta y mover los marcados">
+                                        <ui:PixelIcon Kind="folder"/>
+                                    </Button>
+                                    <Button Content="Mover a…" Command="{Binding MoveToExistingFolderCommand}" Style="{StaticResource ActionButton}" Margin="8,0,0,4"/>
+                                    <Button x:Name="ReviewSuggestionsButton" Content="Revisar propuestas" Command="{Binding ActionVM.ApplySelectedCommand}" Style="{StaticResource AccentAction}" Margin="8,0,0,4" ToolTip="Revisa las acciones propuestas para los archivos marcados: pueden organizar o enviar a papelera" AutomationProperties.Name="Revisar acciones propuestas para la selección"/>
+                                    <Button x:Name="TrashSelectedButton" Command="{Binding ActionVM.TrashSelectedCommand}" Style="{StaticResource ActionButton}" Margin="8,0,0,4" ToolTip="{Binding ActionVM.TrashSelectionHint}" AutomationProperties.Name="Revisar el envío de los archivos seleccionados a la papelera">
+                                        <TextBlock Text="Enviar a papelera…"/>
+                                    </Button>
+                                </WrapPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                    <ScrollViewer Visibility="{Binding ActiveSection, Converter={StaticResource EqualityToVisibility}, ConverterParameter=Projects}" VerticalScrollBarVisibility="Auto" ui:Motion.Enter="True">
+                        <StackPanel DataContext="{Binding ProjectsVM}" IsEnabled="{Binding DataContext.ScanVM.IsBusy, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InverseBool}}">
+                            <DockPanel Margin="0,0,0,16">
+                                <ui:PixelIcon Kind="projects" DockPanel.Dock="Right" Width="64" Height="64"/>
+                                <StackPanel>
+                                    <TextBlock Text="Mis proyectos" Style="{StaticResource PageTitle}" Margin="0,0,0,6"/>
+                                    <TextBlock Text="Agrupa primero. Mueve cuando estés listo." Style="{StaticResource HintText}"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <Expander Header="Crear proyecto" IsExpanded="{Binding HasNoProjects, Mode=OneWay}" Margin="0,0,0,18">
+                                <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="10" Padding="14" Margin="0,10,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Nombre" Style="{StaticResource HintText}"/>
+                                        <TextBox Text="{Binding NewProjectName, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,10"/>
+                                        <ComboBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding NewProjectKind}" Margin="0,0,0,10"/>
+                                        <TextBlock Text="Carpeta de destino" Style="{StaticResource HintText}"/>
+                                        <DockPanel Margin="0,4,0,10">
+                                            <Button Command="{Binding BrowseDestinationCommand}" Style="{StaticResource IconButton}" ToolTip="Elegir destino" AutomationProperties.Name="Elegir destino" DockPanel.Dock="Right" Margin="8,0,0,0">
+                                                <ui:PixelIcon Kind="folder"/>
+                                            </Button>
+                                            <TextBox Text="{Binding DestinationRoot, UpdateSourceTrigger=PropertyChanged}"/>
+                                        </DockPanel>
+                                        <Button Command="{Binding CreateProjectCommand}" Style="{StaticResource AccentAction}" HorizontalAlignment="Left" AutomationProperties.Name="Crear proyecto">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="Crear proyecto" Margin="0" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+                            </Expander>
+                            <ComboBox ItemsSource="{Binding Projects}" SelectedItem="{Binding SelectedProject}" DisplayMemberPath="Name" ToolTip="Proyecto actual" Margin="0,0,0,10"/>
+                            <TextBlock Text="{Binding DestinationHint}" Style="{StaticResource HintText}" FontSize="11" Margin="0,0,0,12"/>
+                            <WrapPanel Margin="0,0,0,12">
+                                <Button Command="{Binding AssignSelectedCommand}" Style="{StaticResource ActionButton}" Margin="0,0,8,8" AutomationProperties.Name="Asignar marcados">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Asignar marcados" Margin="0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Command="{Binding SelectProjectFilesCommand}" Style="{StaticResource ActionButton}" Margin="0,0,8,8" AutomationProperties.Name="Marcar visibles">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Marcar visibles" Margin="0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Command="{Binding PlanMovesCommand}" Style="{StaticResource AccentAction}" Margin="0,0,0,8" AutomationProperties.Name="Preparar movimientos">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Preparar movimientos" Margin="0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </WrapPanel>
+                            <Expander Header="Planes guardados" Margin="0,0,0,18">
+                                <StackPanel Margin="0,10,0,0">
+                                    <TextBlock Text="{Binding SavedPlansNotice}" Style="{StaticResource HintText}"/>
+                                    <ComboBox ItemsSource="{Binding SavedPlans}" SelectedItem="{Binding SelectedSavedPlan}" DisplayMemberPath="DisplayName" Margin="0,8"/>
+                                    <WrapPanel>
+                                        <Button Command="{Binding RefreshSavedPlansCommand}" Style="{StaticResource ActionButton}" Margin="0,0,8,8" AutomationProperties.Name="Actualizar">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="Actualizar" Margin="0" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Command="{Binding OpenSavedPlanCommand}" Style="{StaticResource ActionButton}" Margin="0,0,8,8" AutomationProperties.Name="Ver registro">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="Ver registro" Margin="0" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Command="{Binding PreparePendingPlanCommand}" Style="{StaticResource ActionButton}" Margin="0,0,0,8" AutomationProperties.Name="Preparar pendientes">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="Preparar pendientes" Margin="0" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </WrapPanel>
+                                    <TextBlock Text="Los pendientes requieren una nueva vista previa. El registro no verifica el estado actual del disco." Style="{StaticResource HintText}"/>
+                                    <TextBlock Text="{Binding SavedPlansIssues}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Expander>
+                            <TextBlock Text="Archivos del análisis actual · hasta 500" Style="{StaticResource HintText}" Margin="0,0,0,8"/>
+                            <ItemsControl ItemsSource="{Binding ProjectFiles}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="8" Padding="10,6" Margin="0,3">
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Content="Quitar etiqueta" Command="{Binding DataContext.ProjectsVM.UnassignFileCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Style="{StaticResource ActionButton}" Margin="10,0,0,0"/>
+                                                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanSelect}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                                <ui:PixelIcon Kind="documents" DockPanel.Dock="Left" Margin="0,0,10,0"/>
+                                                <TextBlock Text="{Binding RelativePath}" TextTrimming="CharacterEllipsis" ToolTip="{Binding FullPath}" VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Expander Header="Actividad del proyecto" Margin="0,16,0,0">
+                                <TextBlock Text="{Binding Status}" Style="{StaticResource HintText}" Margin="0,8"/>
+                            </Expander>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <ScrollViewer Visibility="{Binding ActiveSection, Converter={StaticResource EqualityToVisibility}, ConverterParameter=Settings}" VerticalScrollBarVisibility="Auto" ui:Motion.Enter="True">
+                        <StackPanel MaxWidth="640">
+                            <TextBlock Text="Ajustes" Style="{StaticResource PageTitle}"/>
+                            <Border x:Name="SettingsPersistenceNotice" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="12" Padding="16" Margin="0,0,0,16" Visibility="{Binding SettingsVM.ShowPersistenceNotice, Converter={StaticResource BoolToVisibility}}">
+                                <StackPanel>
+                                    <TextBlock Text="Los ajustes necesitan revisión" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding SettingsVM.PersistenceMessage}" Style="{StaticResource HintText}" TextWrapping="Wrap" MaxWidth="600" HorizontalAlignment="Left" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"/>
+                                    <TextBlock Text="{Binding SettingsVM.SettingsFilePath, Mode=OneWay}" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                    <Button Content="Revisar respaldo" Command="{Binding SettingsVM.ReviewSettingsBackupCommand}" Style="{StaticResource ActionButton}" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+                                    <TextBlock Text="{Binding SettingsVM.RecoveryMessage}" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"/>
+                                    <StackPanel x:Name="SettingsBackupReviewPanel" Visibility="{Binding SettingsVM.HasBackupReview, Converter={StaticResource BoolToVisibility}}" Margin="0,12,0,0">
+                                        <TextBlock Text="{Binding SettingsVM.BackupReview.Summary}" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding SettingsVM.BackupReview.BackupPath}" Style="{StaticResource HintText}" Margin="0,8,0,0"/>
+                                        <TextBlock Text="{Binding SettingsVM.BackupReview.BackupSha256, StringFormat=SHA-256: {0}}" Style="{StaticResource HintText}" Margin="0,4,0,8"/>
+                                        <TextBox Text="{Binding SettingsVM.BackupReview.BackupJson, Mode=OneWay}" IsReadOnly="True" Height="180" AcceptsReturn="True" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="Contenido completo del respaldo de ajustes"/>
+                                        <CheckBox x:Name="SettingsBackupAcknowledgment" IsChecked="{Binding SettingsVM.BackupReviewAcknowledged}" Margin="0,10" AutomationProperties.Name="Confirmar que se ha revisado el respaldo y se acepta reiniciar">
+                                            <TextBlock Text="He revisado el respaldo. Entiendo que se conservará el principal ilegible y tendré que reiniciar." TextWrapping="Wrap"/>
+                                        </CheckBox>
+                                        <WrapPanel>
+                                            <Button Content="Restaurar respaldo revisado" Command="{Binding SettingsVM.RestoreSettingsBackupCommand}" Style="{StaticResource ActionButton}" Margin="0,0,8,6"/>
+                                            <Button Content="Descartar revisión" Command="{Binding SettingsVM.DiscardSettingsBackupReviewCommand}" Style="{StaticResource ActionButton}" Margin="0,0,0,6"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="SettingsRestartNotice" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="12" Padding="16" Margin="0,0,0,16" Visibility="{Binding SettingsVM.RestartRequired, Converter={StaticResource BoolToVisibility}}">
+                                <StackPanel>
+                                    <TextBlock Text="Reinicio necesario" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Cierra StarvingDisk por completo y vuelve a abrirlo para cargar los ajustes recuperados. Esta sesión no permite nuevos cambios de archivos ni guardar ajustes." Style="{StaticResource HintText}" Margin="0,8"/>
+                                    <TextBlock Text="{Binding SettingsVM.PreservedSettingsPath}" Style="{StaticResource HintText}" TextWrapping="Wrap"/>
+                                    <Button Content="Cerrar StarvingDisk" Command="{Binding SettingsVM.CloseForSettingsRestartCommand}" Style="{StaticResource ActionButton}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <StackPanel x:Name="SettingsEditorPanel" IsEnabled="{Binding SettingsVM.CanEditSettings}">
+                            <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="12" Padding="16" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,12">
+                                        <ui:PixelIcon Kind="sun" DockPanel.Dock="Left" Margin="0,0,12,0"/>
+                                        <TextBlock Text="Apariencia" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <UniformGrid Columns="3">
+                                        <RadioButton GroupName="Theme" Style="{StaticResource PixelNav}" Margin="0,0,8,0" IsChecked="{Binding SettingsVM.Theme, Mode=OneWay, Converter={StaticResource EqualityToBool}, ConverterParameter=System}" Command="{Binding SettingsVM.SelectThemeCommand}" CommandParameter="System" AutomationProperties.Name="Tema Sistema" ToolTip="Seguir el tema de Windows">
+                                            <StackPanel HorizontalAlignment="Center">
+                                                <ui:PixelIcon Kind="system"/>
+                                                <TextBlock Text="Sistema" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                                            </StackPanel>
+                                        </RadioButton>
+                                        <RadioButton GroupName="Theme" Style="{StaticResource PixelNav}" Margin="0,0,8,0" IsChecked="{Binding SettingsVM.Theme, Mode=OneWay, Converter={StaticResource EqualityToBool}, ConverterParameter=Light}" Command="{Binding SettingsVM.SelectThemeCommand}" CommandParameter="Light" AutomationProperties.Name="Tema Claro" ToolTip="Usar tema claro">
+                                            <StackPanel HorizontalAlignment="Center">
+                                                <ui:PixelIcon Kind="sun"/>
+                                                <TextBlock Text="Claro" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                                            </StackPanel>
+                                        </RadioButton>
+                                        <RadioButton GroupName="Theme" Style="{StaticResource PixelNav}" Margin="0,0,8,0" IsChecked="{Binding SettingsVM.Theme, Mode=OneWay, Converter={StaticResource EqualityToBool}, ConverterParameter=Dark}" Command="{Binding SettingsVM.SelectThemeCommand}" CommandParameter="Dark" AutomationProperties.Name="Tema Oscuro" ToolTip="Usar tema oscuro">
+                                            <StackPanel HorizontalAlignment="Center">
+                                                <ui:PixelIcon Kind="moon"/>
+                                                <TextBlock Text="Oscuro" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                                            </StackPanel>
+                                        </RadioButton>
+                                    </UniformGrid>
+                                    <CheckBox Content="Animaciones de interfaz" IsChecked="{Binding SettingsVM.AnimationsEnabled}" Margin="0,14,0,0" ToolTip="También respeta la preferencia de animaciones de Windows"/>
+                                </StackPanel>
+                            </Border>
+                            <Expander Header="Protecciones" IsExpanded="True" Margin="0,0,0,16">
+                                <StackPanel Margin="0,12,0,0">
+                                    <TextBlock Text="Proteger archivos recientes en las acciones colectivas (días)" Style="{StaticResource HintText}" TextWrapping="Wrap"/>
+                                    <TextBox Text="{Binding SettingsVM.ProtectRecentDays, UpdateSourceTrigger=LostFocus}" Margin="0,4,0,12"/>
+                                    <TextBlock Text="Lista blanca" Style="{StaticResource HintText}"/>
+                                    <TextBox Text="{Binding SettingsVM.WhitelistText, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True" Height="70" TextWrapping="Wrap" Margin="0,4,0,12" ToolTip="Patrones separados por comas. Ejemplo: *.key, *wallet*"/>
+                                    <Button Command="{Binding SettingsVM.SaveProtectionsCommand}" Style="{StaticResource ActionButton}" HorizontalAlignment="Left">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="Guardar protecciones" Margin="0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Expander>
+                            <Expander Header="Integración con Windows">
+                                <StackPanel Margin="0,12,0,0">
+                                    <CheckBox Content="Sondeo en segundo plano" IsChecked="{Binding SettingsVM.BackgroundProbeEnabled}" Margin="0,0,0,12"/>
+                                    <CheckBox Content="Menú del Explorador" IsChecked="{Binding SettingsVM.ExplorerContextMenuEnabled}" Margin="0,0,0,12"/>
+                                    <CheckBox Content="Iniciar con Windows" IsChecked="{Binding SettingsVM.StartWithWindows}" Margin="0,0,0,12"/>
+                                </StackPanel>
+                            </Expander>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+        <DockPanel Grid.Row="3">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding ScanVM.IsBusy, Converter={StaticResource BoolToVisibility}}">
+                <ProgressBar Width="100" Height="5" Value="{Binding ScanVM.ProgressValue}" IsIndeterminate="{Binding ScanVM.IsProgressIndeterminate}" Margin="0,0,10,0"/>
+                <TextBlock Text="{Binding ScanVM.BusyText}" Style="{StaticResource HintText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="220" VerticalAlignment="Center"/>
+                <Button Content="{Binding ScanVM.PauseButtonText}" Command="{Binding ScanVM.TogglePauseCommand}" Visibility="{Binding ScanVM.CanPause, Converter={StaticResource BoolToVisibility}}" Margin="10,0,0,0"/>
+                <Button Content="Cancelar" Command="{Binding CancelScanCommand}" Margin="8,0,0,0"/>
+            </StackPanel>
+            <ToggleButton x:Name="ActivityToggle" Content="{Binding ActivityButtonText}" HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip="Ver el último mensaje completo" Foreground="{DynamicResource MutedBrush}" Background="Transparent" BorderBrush="Transparent"/>
+        </DockPanel>
+        <Popup x:Name="ActivityPopup" PlacementTarget="{Binding ElementName=ActivityToggle}" Placement="Top" IsOpen="{Binding IsChecked, ElementName=ActivityToggle}" StaysOpen="False" AllowsTransparency="True">
+            <Border Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" MaxWidth="620">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="540">
+                <StackPanel>
+                    <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}"/>
+                    <Expander Header="Última operación finalizada" IsExpanded="True" Visibility="{Binding ActionVM.HasReport, Converter={StaticResource BoolToVisibility}}" Margin="0,12,0,0">
+                        <StackPanel Margin="0,10,0,0">
+                            <TextBlock Text="{Binding ActionVM.LastReport.Operation}" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <TextBlock Text="{Binding ActionVM.LastReport.Summary}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                            <TextBlock Text="{Binding ActionVM.OperationBytesText}" Style="{StaticResource HintText}" Margin="0,6,0,0"/>
+                            <TextBlock Text="{Binding ActionVM.SpaceObservationText}" Style="{StaticResource HintText}" Margin="0,6,0,0"/>
+                            <TextBlock Text="{Binding ActionVM.LastReport.Warning}" TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}" Margin="0,6"/>
+                            <Expander x:Name="FailureDetails" Header="Incidencias por archivo" Visibility="{Binding ActionVM.HasFailures, Converter={StaticResource BoolToVisibility}}">
+                                <ListBox ItemsSource="{Binding ActionVM.LastReport.Failures}" MaxHeight="220" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="4,6">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{Binding Reason}" TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}"/>
+                                                <TextBlock Text="{Binding FullPath}" TextWrapping="Wrap" FontSize="10" Foreground="{DynamicResource MutedBrush}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Expander>
+                            <Button Content="Analizar de nuevo" Command="{Binding ScanVM.ScanCommand}" Style="{StaticResource ActionButton}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Popup>
+        <Border x:Name="FeedbackCard" Grid.Row="2" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,16,16" Width="390" Padding="14" CornerRadius="12" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" ui:Motion.Enter="True">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="×" Click="DismissFeedback" Style="{StaticResource ActionButton}" Padding="8,0" MinHeight="28" Margin="10,0,0,0" VerticalAlignment="Top" AutomationProperties.Name="Cerrar aviso"/>
+                <ui:PixelIcon Kind="info" DockPanel.Dock="Left" Margin="0,0,10,0" VerticalAlignment="Top"/>
+                <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" MaxHeight="100" TextTrimming="CharacterEllipsis" ToolTip="El mensaje completo está en Actividad"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

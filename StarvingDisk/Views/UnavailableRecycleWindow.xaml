@@ -1,0 +1,41 @@
+<Window x:Class="StarvingDisk.Views.UnavailableRecycleWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Quitar archivo — StarvingDisk" Width="620" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}">
+    <StackPanel Margin="22" KeyboardNavigation.TabNavigation="Cycle">
+        <TextBlock Text="Papelera no disponible" Style="{StaticResource PageTitle}"/>
+        <ListBox ItemsSource="{Binding}" MaxHeight="130" Margin="0,8,0,14"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Rutas exactas de los archivos">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel>
+                        <TextBlock Text="{Binding FullPath}" TextWrapping="Wrap"/>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding SizeText}" Style="{StaticResource HintText}"/>
+                            <TextBlock Text=" · Modificado recientemente" Foreground="{DynamicResource WarningBrush}"
+                                       Visibility="{Binding Model.IsProtectedByRecency, Converter={StaticResource BoolToVisibility}}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <Button Content="Elegir una carpeta de recuperación…" HorizontalAlignment="Left"
+                Click="Move_Click" Style="{StaticResource ActionButton}"/>
+        <TextBlock Text="Puedes mover los archivos a una carpeta que elijas y revisar cada destino antes de confirmar."
+                   TextWrapping="Wrap" Margin="0,8,0,15" Style="{StaticResource HintText}"/>
+        <CheckBox x:Name="Acknowledged" Content="Entiendo que eliminar permanentemente impide usar Deshacer."
+                  Margin="0,0,0,12"/>
+        <WrapPanel HorizontalAlignment="Right">
+            <Button Content="Cancelar" IsCancel="True" Style="{StaticResource ActionButton}" Margin="0,0,10,0"/>
+            <Button x:Name="DeleteButton" Content="Eliminar permanentemente" Style="{StaticResource ActionButton}"
+                    IsEnabled="{Binding IsChecked, ElementName=Acknowledged}" Click="Delete_Click"/>
+        </WrapPanel>
+    </StackPanel>
+</Window>

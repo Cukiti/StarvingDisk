@@ -1,0 +1,129 @@
+<Window x:Class="StarvingDisk.Views.HistoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Historial local — StarvingDisk"
+        Height="500" Width="660"
+        MinHeight="380" MinWidth="540"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource BgBrush}"
+        Foreground="{DynamicResource TextBrush}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,14">
+            <Button x:Name="ClearButton" DockPanel.Dock="Right" Content="Vaciar"
+                    Style="{StaticResource DangerButton}"
+                    Click="Clear_Click"
+                    ToolTip="Borra solo el registro local · no toca tus archivos · 100% local" />
+            <Button x:Name="RecoveryButton" DockPanel.Dock="Right" Content="Recuperación" Click="Recovery_Click" Style="{StaticResource ActionButton}" Margin="0,0,10,0" Visibility="Collapsed" AutomationProperties.Name="Revisar recuperación entre sesiones"/>
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <Border Background="{DynamicResource HoverBrush}" CornerRadius="6" Padding="8,3" Margin="0,0,6,0">
+                        <TextBlock Text="SOLO EN ESTE PC" FontSize="10" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentBrush}" />
+                    </Border>
+                    <Border Background="{DynamicResource HoverBrush}" CornerRadius="6" Padding="8,3">
+                        <TextBlock Text="SIN NUBE" FontSize="10" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource SuccessBrush}" />
+                    </Border>
+                </StackPanel>
+                <TextBlock Text="Historial local" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                <TextBlock x:Name="HistoryError" TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}" Margin="0,6,0,0" Visibility="Collapsed"/>
+                <TextBlock Text="Organizaciones (Ctrl+O) · limpiezas · simulaciones · no toca tus archivos"
+                           Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,3,0,0" />
+            </StackPanel>
+        </DockPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="0">
+            <Grid>
+                <ListBox x:Name="HistoryList" BorderThickness="0" Background="Transparent"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="8,6" Padding="12" Background="{DynamicResource HoverBrush}" CornerRadius="10"
+                                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                                            <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"
+                                                       Text="{Binding DateText}" VerticalAlignment="Center" />
+                                            <Border Margin="8,0,0,0" CornerRadius="4" Padding="6,1"
+                                                    VerticalAlignment="Center"
+                                                    Visibility="{Binding IsDryRun, Converter={StaticResource BoolToVisibility}}">
+                                                <Border.Background>
+                                                    <SolidColorBrush Color="#33FBBF24" />
+                                                </Border.Background>
+                                                <TextBlock Text="SIMULACIÓN" FontSize="9" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource WarningBrush}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Foreground="{DynamicResource MutedBrush}" FontSize="12"
+                                                   Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                        <TextBlock Foreground="{DynamicResource MutedBrush}" FontSize="11"
+                                                   Text="{Binding FolderPath}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                                        <TextBlock Text="{Binding SpaceText}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,0"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0,0,0">
+                                        <TextBlock FontWeight="Bold" FontSize="15"
+                                                   HorizontalAlignment="Right" Text="{Binding LiberatedText}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsOrganizeOnly}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsDryRun}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock FontSize="11" Foreground="{DynamicResource MutedBrush}"
+                                                   HorizontalAlignment="Right" Text="{Binding CountsText}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel x:Name="EmptyPanel" VerticalAlignment="Center" HorizontalAlignment="Center"
+                            Visibility="Collapsed">
+                    <TextBlock Text="Aún no hay actividad" FontSize="16" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Center" />
+                    <TextBlock Text="Escanear → Organizar (Ctrl+O) y verás aquí el registro.&#x0a;Solo en este PC · no toca tus archivos · sin nube · 100% local."
+                               Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,8,0,0"
+                               HorizontalAlignment="Center" TextAlignment="Center" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <DockPanel Grid.Row="2" Margin="0,14,0,0">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Background="{DynamicResource HoverBrush}" CornerRadius="5" Padding="7,2" Margin="0,0,8,0">
+                    <TextBlock Text="100% local" FontSize="10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource SuccessBrush}" />
+                </Border>
+                <TextBlock Text="Solo registro · no toca archivos · sin nube"
+                           Foreground="{DynamicResource MutedBrush}" FontSize="11"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+            <Button DockPanel.Dock="Right" Content="Cerrar" Style="{StaticResource SecondaryButton}"
+                    HorizontalAlignment="Right" IsCancel="True" Click="Close_Click"
+                    ToolTip="Esc · vuelve a la app · Organizar (Ctrl+O) cuando quieras" />
+        </DockPanel>
+    </Grid>
+</Window>

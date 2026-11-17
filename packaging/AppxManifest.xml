@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  IgnorableNamespaces="uap rescap desktop">
+
+  <Identity
+    Name="LimpiaDescargas.Desktop"
+    Publisher="CN=LimpiaDescargas-Dev"
+    Version="2.1.0.21"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>StarvingDisk</DisplayName>
+    <PublisherDisplayName>StarvingDisk</PublisherDisplayName>
+    <Description>Organiza y revisa archivos locales con vista previa y papelera de Windows.</Description>
+    <Logo>Images\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22621.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="es-ES" />
+    <Resource Language="en-US" />
+  </Resources>
+
+  <Applications>
+    <Application Id="LimpiaDescargas" Executable="StarvingDisk.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="StarvingDisk"
+        Description="Organiza y revisa archivos locales con vista previa"
+        BackgroundColor="#071525"
+        Square150x150Logo="Images\Square150x150Logo.png"
+        Square44x44Logo="Images\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Images\Wide310x150Logo.png"
+                         ShortName="StarvingDisk"
+                         Square71x71Logo="Images\Square71x71Logo.png">
+          <uap:ShowNameOnTiles>
+            <uap:ShowOn Tile="square150x150Logo" />
+            <uap:ShowOn Tile="wide310x150Logo" />
+          </uap:ShowNameOnTiles>
+        </uap:DefaultTile>
+        <uap:SplashScreen Image="Images\SplashScreen.png" BackgroundColor="#071525" />
+      </uap:VisualElements>
+
+      <Extensions>
+        <!-- Full trust desktop app (WPF) -->
+        <desktop:Extension Category="windows.fullTrustProcess" Executable="StarvingDisk.exe" />
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

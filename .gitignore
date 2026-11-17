@@ -1,0 +1,7 @@
+.tools/
+**/bin/
+**/obj/
+.vs/
+artifacts/
+tools/preview-data/
+tools/manual-qa/

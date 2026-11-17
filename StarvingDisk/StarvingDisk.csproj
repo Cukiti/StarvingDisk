@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <StartupObject>StarvingDisk.EntryPoint</StartupObject>
+    <!-- Usa un SDK instalado en la máquina (19041 no está; sí 22621/26100). -->
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+    <WindowsSdkPackageVersion>10.0.22621.57</WindowsSdkPackageVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>StarvingDisk</AssemblyName>
+    <AssemblyTitle>StarvingDisk</AssemblyTitle>
+    <Product>StarvingDisk</Product>
+    <Company>StarvingDisk</Company>
+    <Version>2.1.0-preview.22</Version>
+    <FileVersion>2.1.0.21</FileVersion>
+    <InformationalVersion>2.1.0-preview.22</InformationalVersion>
+    <Description>Organiza Documentos y Descargas en un clic · vista previa · no borra · papelera Windows · deshacer · 100% local · sin cuenta ni nube.</Description>
+    <Authors>StarvingDisk</Authors>
+    <Copyright>Copyright © StarvingDisk 2026</Copyright>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.9" />
+    <!--
+      No añadir System.Drawing.Common por separado ni mezclar ramas del runtime.
+      System.Drawing (Icon, Bitmap) ya viene con UseWPF + UseWindowsForms.
+    -->
+  </ItemGroup>
+
+  <!--
+    WinRT (OCR, etc.) viene del TFM net*-windows10.0.XXXXX.0 vía Microsoft.Windows.SDK.NET.
+    NO uses el paquete Microsoft.Windows.CsWinRT salvo que generes proyecciones propias.
+  -->
+
+  <ItemGroup>
+    <Content Include="Assets\app.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Resource Include="Assets\Icons\*.png" />
+    <EmbeddedResource Include="Assets\app.ico" LogicalName="StarvingDisk.Assets.app.ico" />
+  </ItemGroup>
+
+</Project>
+
+

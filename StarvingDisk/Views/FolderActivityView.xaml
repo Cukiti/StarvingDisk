@@ -1,0 +1,13 @@
+<UserControl x:Class="StarvingDisk.Views.FolderActivityView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Foreground="{DynamicResource TextBrush}">
+    <Border Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16">
+        <StackPanel>
+            <CheckBox x:Name="WatchToggle" Content="Avisarme de actividad en esta carpeta" IsChecked="{Binding WatchEnabled}" FontWeight="SemiBold" AutomationProperties.Name="Activar vigilancia local de la carpeta durante esta sesión"/>
+            <TextBlock Text="{Binding ActivityHeading}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,10,0,0"/>
+            <TextBlock Text="{Binding ActivityStatus}" TextWrapping="Wrap" Margin="0,8,0,4"/>
+            <Button x:Name="RestartActivity" Content="Reactivar vigilancia" Command="{Binding RestartActivityCommand}" Style="{StaticResource ActionButton}" HorizontalAlignment="Left" Margin="0,6,0,4" Visibility="{Binding ActivityCanOfferRestart, Converter={StaticResource BoolToVisibility}}" ToolTip="Vuelve a conectar los avisos. Después actualiza el análisis para revisar el intervalo sin vigilancia." AutomationProperties.Name="Reactivar manualmente la vigilancia interrumpida sin iniciar un análisis"/>
+            <Button x:Name="RefreshActivity" Content="Actualizar análisis" Command="{Binding RefreshActivityCommand}" Style="{StaticResource ActionButton}" HorizontalAlignment="Left" Margin="0,6,0,10" Visibility="{Binding WatchEnabled, Converter={StaticResource BoolToVisibility}}" ToolTip="Revisa la carpeta con el alcance elegido. Solo lee archivos; no aplica acciones de limpieza." AutomationProperties.Name="Actualizar manualmente el análisis de la carpeta vigilada"/>
+            <TextBlock Text="Solo mientras la aplicación está abierta · sin análisis automático. Al cambiar de carpeta o alcance se desactiva. Usa Analizar para actualizar." Style="{StaticResource HintText}" TextWrapping="Wrap"/>
+        </StackPanel>
+    </Border>
+</UserControl>
